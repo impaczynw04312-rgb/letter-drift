@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Drift — a word game where every word rewrites the board</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <h1>LETTER DRIFT</h1>
+      <p class="tagline">Every word you spell drifts the board one letter forward.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="label">SCORE</span><span class="value" id="stat-score">0</span></div>
+      <div class="stat"><span class="label">TIME</span><span class="value" id="stat-time">1:30</span></div>
+      <div class="stat"><span class="label">STREAK</span><span class="value" id="stat-streak">x1</span></div>
+      <div class="stat"><span class="label">BEST</span><span class="value" id="stat-best">0</span></div>
+    </div>
+  </header>
+
+  <main>
+    <aside class="panel" id="rules-panel">
+      <h2>HOW TO PLAY</h2>
+      <ol>
+        <li>Click touching tiles to spell a word — 3 letters or more.</li>
+        <li><b>Enter</b> or <b>Submit</b> banks it. A real word scores <b>10 × length²</b>.</li>
+        <li>Valid words in a row build a streak — up to <b>x3</b>.</li>
+        <li>You have <b>90 seconds</b>. Most words wins.</li>
+      </ol>
+      <h2>THE DRIFT — THE TWIST</h2>
+      <p>After every word, each consonant steps one letter forward in the alphabet: <b>B → C → D … Z → A</b>. Vowels are anchors and never move. The small arrow on each tile shows what it becomes next.</p>
+      <p>Plan ahead: the letter you need will not be there after your next word.</p>
+      <h2>CONTROLS</h2>
+      <p class="controls">Mouse: click tiles · <b>Enter</b> submit · <b>Backspace</b> undo · <b>Esc</b> clear<br>Keyboard: <b>Arrow keys</b> move · <b>Space</b> pick a tile · <b>H</b> hint</p>
+    </aside>
+
+    <section class="board-area">
+      <div id="word-bar" aria-live="polite"><span id="word-current" class="word-empty">Pick touching tiles…</span><span id="word-points"></span></div>
+      <div id="board" role="grid" aria-label="Letter board"></div>
+      <div class="actions">
+        <button id="btn-submit" type="button">Submit word ⏎</button>
+        <button id="btn-clear" type="button">Clear</button>
+        <button id="btn-hint" type="button">Hint (H)</button>
+      </div>
+      <p id="feedback" role="status"></p>
+    </section>
+
+    <aside class="panel" id="found-panel">
+      <h2>WORDS FOUND <span id="found-count">0</span></h2>
+      <ul id="found-list"><li class="empty">None yet — your words land here.</li></ul>
+      <h2>DRIFT LEGEND</h2>
+      <p><span class="swatch vowel-swatch">A</span> vowel — anchor, never drifts<br>
+      <span class="swatch">B<small>→C</small></span> consonant — drifts +1 after each word<br>
+      <span class="swatch selected-swatch">C</span> in your word right now</p>
+    </aside>
+  </main>
+</div>
+
+<div id="overlay" class="overlay"></div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
