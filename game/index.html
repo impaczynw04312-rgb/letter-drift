@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Letter Drift — a word game where every word rewrites the board</title>
+<title>Letter Drift — every word you spell rewrites the board</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./style.css">
 </head>
@@ -17,8 +17,10 @@
     <div class="stats">
       <div class="stat"><span class="label">SCORE</span><span class="value" id="stat-score">0</span></div>
       <div class="stat"><span class="label">TIME</span><span class="value" id="stat-time">1:30</span></div>
-      <div class="stat"><span class="label">STREAK</span><span class="value" id="stat-streak">x1</span></div>
+      <div class="stat"><span class="label">STREAK</span><span class="value" id="stat-streak">×1</span></div>
+      <div class="stat"><span class="label">LEVEL</span><span class="value" id="stat-level">1</span></div>
       <div class="stat"><span class="label">BEST</span><span class="value" id="stat-best">0</span></div>
+      <button id="btn-sound" type="button" title="Sound on/off (M)" aria-label="Toggle sound">🔊</button>
     </div>
   </header>
 
@@ -27,35 +29,58 @@
       <h2>HOW TO PLAY</h2>
       <ol>
         <li>Click touching tiles to spell a word — 3 letters or more.</li>
-        <li><b>Enter</b> or <b>Submit</b> banks it. A real word scores <b>10 × length²</b>.</li>
-        <li>Valid words in a row build a streak — up to <b>x3</b>.</li>
-        <li>You have <b>90 seconds</b>. Most words wins.</li>
+        <li><b>Enter</b> banks it: letter points × length × streak (up to <b>×3</b>).</li>
+        <li>Finish the <b>quest</b> for bonus points and seconds. Level up every 4 words.</li>
+        <li><b>90 seconds</b> on the clock. Chase the <b>S grade</b>!</li>
       </ol>
       <h2>THE DRIFT — THE TWIST</h2>
-      <p>After every word, each consonant steps one letter forward in the alphabet: <b>B → C → D … Z → A</b>. Vowels are anchors and never move. The small arrow on each tile shows what it becomes next.</p>
-      <p>Plan ahead: the letter you need will not be there after your next word.</p>
+      <p>After every word, each consonant steps to the next consonant: <b>B → C → D → F … Z → B</b>. Vowels are <b>anchors</b> and never move. The <b>→X</b> on each tile and the <b>NEXT BOARD</b> preview show exactly what your word will do to the board — plan one word ahead.</p>
+      <h2>SPECIAL TILES</h2>
+      <p class="specials">
+        <span class="special-row"><span class="swatch star-swatch">★</span><b>STAR</b> — word scores ×2</span>
+        <span class="special-row"><span class="swatch clock-swatch">⏱</span><b>CLOCK</b> — +4 seconds</span>
+        <span class="special-row"><span class="swatch frost-swatch">❄</span><b>FROST</b> — board does not drift</span>
+      </p>
       <h2>CONTROLS</h2>
-      <p class="controls">Mouse: click tiles · <b>Enter</b> submit · <b>Backspace</b> undo · <b>Esc</b> clear<br>Keyboard: <b>Arrow keys</b> move · <b>Space</b> pick a tile · <b>H</b> hint</p>
+      <p class="controls">Mouse: click tiles · <b>Enter</b> submit · <b>Backspace</b> undo · <b>Esc</b> clear<br>Keyboard: <b>arrows</b> move · <b>Space</b> pick · <b>H</b> hint · <b>S</b> shuffle · <b>M</b> mute</p>
     </aside>
 
     <section class="board-area">
-      <div id="word-bar" aria-live="polite"><span id="word-current" class="word-empty">Pick touching tiles…</span><span id="word-points"></span></div>
-      <div id="board" role="grid" aria-label="Letter board"></div>
+      <div id="banner" aria-hidden="true"></div>
+      <div id="word-bar" aria-live="polite">
+        <span id="word-current" class="word-empty">Pick touching tiles…</span>
+        <span id="word-points"></span>
+      </div>
+      <div id="board-wrap">
+        <div id="board" role="grid" aria-label="Letter board"></div>
+        <svg id="path-line" viewBox="0 0 500 500" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="fx" aria-hidden="true"></div>
+      </div>
       <div class="actions">
         <button id="btn-submit" type="button">Submit word ⏎</button>
         <button id="btn-clear" type="button">Clear</button>
-        <button id="btn-hint" type="button">Hint (H)</button>
+        <button id="btn-hint" type="button">Hint (H) · 3</button>
+        <button id="btn-shuffle" type="button">Shuffle (S) · 2</button>
       </div>
       <p id="feedback" role="status"></p>
     </section>
 
-    <aside class="panel" id="found-panel">
+    <aside class="panel" id="side-panel">
+      <h2>QUEST <span id="quest-count"></span></h2>
+      <div id="quest-card">
+        <div id="quest-text">—</div>
+        <div id="quest-progress"><div id="quest-progress-fill"></div></div>
+        <div id="quest-reward"></div>
+      </div>
+      <h2>NEXT BOARD — AFTER YOUR WORD</h2>
+      <div id="preview" aria-hidden="true"></div>
+      <p id="preview-caption"></p>
       <h2>WORDS FOUND <span id="found-count">0</span></h2>
       <ul id="found-list"><li class="empty">None yet — your words land here.</li></ul>
-      <h2>DRIFT LEGEND</h2>
-      <p><span class="swatch vowel-swatch">A</span> vowel — anchor, never drifts<br>
-      <span class="swatch">B<small>→C</small></span> consonant — drifts +1 after each word<br>
-      <span class="swatch selected-swatch">C</span> in your word right now</p>
+      <h2>GRADE LADDER</h2>
+      <div class="grade-ladder">
+        <span><b>S</b>16,000+</span><span><b>A</b>12,000+</span><span><b>B</b>8,500+</span><span><b>C</b>5,500+</span>
+      </div>
     </aside>
   </main>
 </div>
